@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Semplice</title>
+    <style>
+        .home-card {
+            padding: 20px;
+            margin: 10px;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .home-card:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test Pulsanti</h1>
+    <div id="result" style="padding: 20px; background: #ffffcc; margin: 20px 0;">Nessun click</div>
+
+    <div class="home-card" id="homeAddKeyBtn">
+        <h3>➕ Nuova Chiave</h3>
+    </div>
+
+    <div class="home-card" id="homeSearchKeyBtn">
+        <h3>🔍 Ricerca</h3>
+    </div>
+
+    <button id="settingsBtn">⚙️ Settings</button>
+
+    <select id="operatorSelect">
+        <option value="">Seleziona...</option>
+        <option value="Test1">Test Operatore 1</option>
+        <option value="Test2">Test Operatore 2</option>
+    </select>
+
+    <script>
+        console.log('Script caricato!');
+
+        // Test diretto
+        const btn1 = document.getElementById('homeAddKeyBtn');
+        const btn2 = document.getElementById('homeSearchKeyBtn');
+        const btn3 = document.getElementById('settingsBtn');
+        const select = document.getElementById('operatorSelect');
+        const result = document.getElementById('result');
+
+        console.log('homeAddKeyBtn:', btn1);
+        console.log('homeSearchKeyBtn:', btn2);
+        console.log('settingsBtn:', btn3);
+        console.log('operatorSelect:', select);
+
+        if (btn1) {
+            btn1.addEventListener('click', function() {
+                result.textContent = '✓ homeAddKeyBtn cliccato!';
+                console.log('Click su homeAddKeyBtn');
+            });
+        }
+
+        if (btn2) {
+            btn2.addEventListener('click', function() {
+                result.textContent = '✓ homeSearchKeyBtn cliccato!';
+                console.log('Click su homeSearchKeyBtn');
+            });
+        }
+
+        if (btn3) {
+            btn3.addEventListener('click', function() {
+                result.textContent = '✓ settingsBtn cliccato!';
+                console.log('Click su settingsBtn');
+            });
+        }
+
+        if (select) {
+            select.addEventListener('change', function(e) {
+                result.textContent = '✓ Selezionato: ' + e.target.value;
+                console.log('Selezionato:', e.target.value);
+            });
+        }
+
+        console.log('Tutti gli event listener registrati!');
+    </script>
+</body>
+</html>

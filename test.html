@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test App</title>
+</head>
+<body>
+    <h1>Test Elementi</h1>
+    <div id="test-results"></div>
+
+    <script>
+        // Test elementi presenti nella pagina
+        const elements = [
+            'operatorSelect',
+            'settingsBtn',
+            'infoBtn',
+            'homeAddKeyBtn',
+            'homeSearchKeyBtn',
+            'homeDeliveryBtn',
+            'homeHistoryBtn',
+            'homePrintBtn',
+            'homeBackupBtn'
+        ];
+
+        const results = document.getElementById('test-results');
+
+        setTimeout(() => {
+            elements.forEach(id => {
+                const el = document.getElementById(id);
+                const p = document.createElement('p');
+                p.textContent = `${id}: ${el ? '✓ Trovato' : '✗ Non trovato'}`;
+                p.style.color = el ? 'green' : 'red';
+                results.appendChild(p);
+            });
+        }, 1000);
+    </script>
+
+    <hr>
+    <a href="index.html">Apri l'app principale</a>
+</body>
+</html>

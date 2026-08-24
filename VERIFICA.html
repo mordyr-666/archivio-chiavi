@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Verifica App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .check {
+            padding: 10px;
+            margin: 5px 0;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+        }
+        .error {
+            padding: 10px;
+            margin: 5px 0;
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px 0;
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Verifica Applicazione</h1>
+
+    <h2>Correzioni Applicate:</h2>
+    <div class="check">✓ Rimossa classe 'active' duplicata dalla tab Keys</div>
+    <div class="check">✓ Rimosso elemento 'lastBackup' duplicato</div>
+    <div class="check">✓ Aggiunto metodo addEventListenerSafe per gestire elementi mancanti</div>
+    <div class="check">✓ Corretti event listeners per tutti i pulsanti Home</div>
+
+    <h2>Test Rapido:</h2>
+    <button onclick="window.open('index.html', '_blank')">🚀 Apri Applicazione</button>
+
+    <h2>Checklist Funzionalità:</h2>
+    <p>Quando apri l'app, verifica che:</p>
+    <ul>
+        <li>✓ I 6 pulsanti della Home siano visibili e cliccabili</li>
+        <li>✓ Cliccando su ⚙️ Impostazioni si apra il modal</li>
+        <li>✓ Nel modal puoi inserire operatori (uno per riga nel textarea)</li>
+        <li>✓ Dopo aver salvato gli operatori, appaiono nel menu a tendina in alto</li>
+        <li>✓ Puoi selezionare un operatore dal menu</li>
+        <li>✓ Tutti i pulsanti Home aprono le rispettive sezioni/modal</li>
+    </ul>
+
+    <h2>Risoluzione Problemi:</h2>
+    <div class="check">
+        <strong>Problema:</strong> Pulsanti Home non cliccabili<br>
+        <strong>Soluzione:</strong> I pulsanti sono DIV con classe .home-card, non button. Gli event listener sono correttamente impostati sui DIV.
+    </div>
+
+    <div class="check">
+        <strong>Problema:</strong> Non si possono inserire operatori<br>
+        <strong>Soluzione:</strong> Il textarea con id "settingsOperators" è ora presente nel modal Impostazioni. Inserisci un nome per riga.
+    </div>
+
+    <h2>Come Usare:</h2>
+    <ol>
+        <li>Apri l'applicazione cliccando il pulsante sopra</li>
+        <li>Clicca su ⚙️ (Impostazioni) in alto a destra</li>
+        <li>Nel campo "Operatori", inserisci i nomi (uno per riga):
+            <pre style="background: #f5f5f5; padding: 10px;">Mario Rossi
+Giulia Bianchi
+Luca Verdi</pre>
+        </li>
+        <li>Clicca "Salva Impostazioni"</li>
+        <li>Seleziona il tuo nome dal menu a tendina "Operatore:"</li>
+        <li>Usa i pulsanti della Home per le varie operazioni</li>
+    </ol>
+
+    <h2>Struttura Dati:</h2>
+    <p>Gli operatori vengono salvati in <code>localStorage</code> come array nel campo <code>settings.operators</code></p>
+    <p>L'operatore corrente è salvato in <code>settings.currentOperator</code></p>
+
+    <hr>
+    <p><strong>Versione:</strong> 1.0.0</p>
+    <p><strong>Sviluppatori:</strong> mordyr, Claude (Anthropic)</p>
+    <p><strong>Data:</strong> 23 Agosto 2026</p>
+</body>
+</html>

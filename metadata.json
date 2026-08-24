@@ -1,0 +1,5 @@
+{
+  "name": "Gestione Chiavi Condominio",
+  "description": "Un'applicazione per amministratori di condominio per gestire e tracciare le chiavi.",
+  "requestFramePermissions": []
+}

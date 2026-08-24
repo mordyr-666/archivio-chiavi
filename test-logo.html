@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Logo PDF</title>
+    <style>
+        body { padding: 20px; font-family: Arial; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 4px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; border: 1px solid #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Test Caricamento Logo per PDF</h1>
+
+    <div id="status"></div>
+
+    <img src="logo.jpg" id="testLogo" style="max-width: 200px; border: 2px solid #ccc;">
+
+    <div style="margin-top: 20px;">
+        <button onclick="testLoadLogo()">1. Test Caricamento Logo</button>
+        <button onclick="testGeneratePDF()">2. Test Generazione PDF</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        let logoDataUrl = null;
+
+        function addStatus(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = 'status ' + type;
+            div.textContent = message;
+            document.getElementById('status').appendChild(div);
+        }
+
+        function testLoadLogo() {
+            document.getElementById('status').innerHTML = '';
+            addStatus('Inizio test caricamento logo...', 'info');
+
+            const img = document.getElementById('testLogo');
+
+            if (!img) {
+                addStatus('❌ Elemento immagine non trovato!', 'error');
+                return;
+            }
+
+            addStatus('✓ Elemento immagine trovato', 'success');
+            addStatus(`Dimensioni naturali: ${img.naturalWidth} x ${img.naturalHeight}`, 'info');
+            addStatus(`Immagine completa: ${img.complete}`, 'info');
+
+            if (img.complete && img.naturalWidth > 0) {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth;
+                    canvas.height = img.naturalHeight;
+
+                    addStatus(`Canvas creato: ${canvas.width} x ${canvas.height}`, 'info');
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+
+                    logoDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+                    addStatus('✓ Logo convertito in DataURL!', 'success');
+                    addStatus(`Lunghezza DataURL: ${logoDataUrl.length} caratteri`, 'info');
+                    addStatus(`Inizio DataURL: ${logoDataUrl.substring(0, 50)}...`, 'info');
+
+                } catch (e) {
+                    addStatus('❌ Errore: ' + e.message, 'error');
+                }
+            } else {
+                addStatus('❌ Immagine non caricata correttamente', 'error');
+            }
+        }
+
+        function testGeneratePDF() {
+            if (!logoDataUrl) {
+                addStatus('❌ Logo non caricato! Esegui prima il Test 1', 'error');
+                return;
+            }
+
+            addStatus('Generazione PDF in corso...', 'info');
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Prova ad aggiungere il logo
+                doc.addImage(logoDataUrl, 'JPEG', 15, 10, 40, 15);
+                addStatus('✓ Logo aggiunto al PDF!', 'success');
+
+                // Aggiungi del testo
+                doc.setFontSize(20);
+                doc.text('TEST LOGO PDF', 105, 35, { align: 'center' });
+
+                doc.setFontSize(12);
+                doc.text('Se vedi il logo sopra questo testo, funziona!', 20, 50);
+
+                // Apri il PDF
+                window.open(doc.output('bloburl'), '_blank');
+                addStatus('✓ PDF generato e aperto!', 'success');
+
+            } catch (e) {
+                addStatus('❌ Errore generazione PDF: ' + e.message, 'error');
+                console.error(e);
+            }
+        }
+
+        // Carica automaticamente al caricamento pagina
+        window.onload = function() {
+            setTimeout(testLoadLogo, 500);
+        };
+    </script>
+</body>
+</html>

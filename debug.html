@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Test</title>
+    <style>
+        body { padding: 20px; font-family: Arial; }
+        button { padding: 10px 20px; margin: 10px; }
+        .result { margin: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Debug Test - Pulsanti Home</h1>
+
+    <button id="homeAddKeyBtn">➕ Nuova Chiave</button>
+    <button id="homeSearchKeyBtn">🔍 Ricerca Chiave</button>
+    <button id="homeDeliveryBtn">📤 Consegna/Riconsegna</button>
+
+    <div class="result" id="result">Nessun evento registrato</div>
+
+    <script>
+        document.getElementById('homeAddKeyBtn').addEventListener('click', function() {
+            document.getElementById('result').innerHTML = '✓ homeAddKeyBtn cliccato!';
+            console.log('homeAddKeyBtn clicked');
+        });
+
+        document.getElementById('homeSearchKeyBtn').addEventListener('click', function() {
+            document.getElementById('result').innerHTML = '✓ homeSearchKeyBtn cliccato!';
+            console.log('homeSearchKeyBtn clicked');
+        });
+
+        document.getElementById('homeDeliveryBtn').addEventListener('click', function() {
+            document.getElementById('result').innerHTML = '✓ homeDeliveryBtn cliccato!';
+            console.log('homeDeliveryBtn clicked');
+        });
+
+        console.log('Event listeners registrati con successo');
+    </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Debug Logo App</title>
+    <style>
+        body { padding: 20px; font-family: Arial; }
+        .debug-panel { background: #f0f0f0; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+        .result { margin: 10px 0; padding: 10px; background: white; border-left: 4px solid #2196F3; }
+        .error { border-left-color: #f44336; }
+        .success { border-left-color: #4CAF50; }
+    </style>
+</head>
+<body>
+    <h1>Debug Logo - Gestione Chiavi</h1>
+
+    <div class="debug-panel">
+        <h2>1. Verifica File Logo</h2>
+        <button onclick="checkLogoFile()">Verifica logo.jpg</button>
+        <div id="fileCheck"></div>
+    </div>
+
+    <div class="debug-panel">
+        <h2>2. Test Caricamento in App</h2>
+        <button onclick="testAppLogo()">Carica Logo come App</button>
+        <div id="appTest"></div>
+    </div>
+
+    <div class="debug-panel">
+        <h2>3. Test PDF con Logo</h2>
+        <button onclick="generateTestPDF()">Genera PDF Test</button>
+        <div id="pdfTest"></div>
+    </div>
+
+    <img src="logo.jpg" id="logoTest" style="display:none;">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        let logoData = null;
+
+        function log(containerId, message, type = 'result') {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = 'result ' + type;
+            div.innerHTML = message;
+            container.appendChild(div);
+        }
+
+        function checkLogoFile() {
+            const container = document.getElementById('fileCheck');
+            container.innerHTML = '';
+
+            const img = document.getElementById('logoTest');
+
+            log('fileCheck', 'Caricamento logo.jpg...', 'result');
+
+            img.onload = function() {
+                log('fileCheck', `✓ File trovato!`, 'success');
+                log('fileCheck', `Dimensioni: ${img.naturalWidth} x ${img.naturalHeight}px`, 'success');
+                log('fileCheck', `Peso stimato: ~${Math.round(img.naturalWidth * img.naturalHeight * 3 / 1024)}KB`, 'success');
+            };
+
+            img.onerror = function() {
+                log('fileCheck', '❌ File logo.jpg NON trovato o corrotto!', 'error');
+                log('fileCheck', 'Verifica che logo.jpg sia nella stessa cartella di index.html', 'error');
+            };
+
+            img.src = 'logo.jpg?' + Date.now(); // Force reload
+        }
+
+        function testAppLogo() {
+            const container = document.getElementById('appTest');
+            container.innerHTML = '';
+
+            const img = document.getElementById('logoTest');
+
+            if (!img.complete || img.naturalWidth === 0) {
+                log('appTest', '⚠ Immagine non ancora caricata, attendo...', 'result');
+                setTimeout(testAppLogo, 500);
+                return;
+            }
+
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth;
+                canvas.height = img.naturalHeight;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+
+                logoData = canvas.toDataURL('image/jpeg', 0.9);
+
+                log('appTest', '✓ Logo convertito in DataURL!', 'success');
+                log('appTest', `Dimensioni DataURL: ${logoData.length} caratteri`, 'success');
+                log('appTest', `Prefisso: ${logoData.substring(0, 30)}...`, 'result');
+
+                // Mostra anteprima
+                const preview = document.createElement('img');
+                preview.src = logoData;
+                preview.style.maxWidth = '200px';
+                preview.style.border = '2px solid #4CAF50';
+                preview.style.marginTop = '10px';
+                container.appendChild(preview);
+
+            } catch (e) {
+                log('appTest', '❌ Errore: ' + e.message, 'error');
+            }
+        }
+
+        function generateTestPDF() {
+            const container = document.getElementById('pdfTest');
+            container.innerHTML = '';
+
+            if (!logoData) {
+                log('pdfTest', '❌ Esegui prima il Test 2!', 'error');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                log('pdfTest', 'Aggiunta logo al PDF...', 'result');
+                doc.addImage(logoData, 'JPEG', 15, 10, 40, 15);
+                log('pdfTest', '✓ Logo aggiunto!', 'success');
+
+                doc.setFontSize(18);
+                doc.text('TEST LOGO - Gestione Chiavi', 70, 20);
+
+                doc.setFontSize(12);
+                doc.text('Se vedi il logo nell\'angolo in alto a sinistra,', 20, 35);
+                doc.text('il problema è risolto!', 20, 42);
+
+                doc.setFontSize(10);
+                doc.text(`Generato: ${new Date().toLocaleString('it-IT')}`, 20, 55);
+
+                window.open(doc.output('bloburl'), '_blank');
+                log('pdfTest', '✓ PDF generato e aperto in nuova finestra!', 'success');
+
+            } catch (e) {
+                log('pdfTest', '❌ Errore: ' + e.message, 'error');
+                console.error(e);
+            }
+        }
+
+        // Auto-start
+        window.onload = function() {
+            setTimeout(checkLogoFile, 100);
+        };
+    </script>
+</body>
+</html>

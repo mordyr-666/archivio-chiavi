@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Console</title>
+</head>
+<body>
+    <h1>Test Caricamento App</h1>
+    <div id="status">Caricamento...</div>
+
+    <script>
+        console.log('1. Pagina caricata');
+
+        // Simula il caricamento
+        setTimeout(() => {
+            console.log('2. Provo a caricare app.js');
+
+            const script = document.createElement('script');
+            script.src = 'app.js';
+            script.onerror = function() {
+                document.getElementById('status').innerHTML = '❌ Errore nel caricamento di app.js';
+                console.error('Errore caricamento app.js');
+            };
+            script.onload = function() {
+                document.getElementById('status').innerHTML = '✓ app.js caricato!<br>Controlla la console (F12) per errori';
+                console.log('3. app.js caricato');
+
+                // Verifica se KeyManagementApp esiste
+                if (typeof KeyManagementApp !== 'undefined') {
+                    console.log('4. KeyManagementApp trovata');
+
+                    try {
+                        const testApp = new KeyManagementApp();
+                        console.log('5. App inizializzata con successo!');
+                        document.getElementById('status').innerHTML += '<br>✓ App inizializzata!';
+                    } catch(e) {
+                        console.error('5. Errore inizializzazione:', e);
+                        document.getElementById('status').innerHTML += '<br>❌ Errore: ' + e.message;
+                    }
+                } else {
+                    console.error('4. KeyManagementApp NON trovata');
+                    document.getElementById('status').innerHTML += '<br>❌ Classe non trovata';
+                }
+            };
+
+            document.body.appendChild(script);
+        }, 500);
+    </script>
+</body>
+</html>

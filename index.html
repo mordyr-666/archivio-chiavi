@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Archivio Chiavi</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-logo">
+                <img src="logo.jpg" alt="Logo Amministrazioni" id="headerLogo">
+            </div>
+            <h1>Gestione Archivio Chiavi</h1>
+            <div class="user-info">
+                <label for="operatorSelect" style="font-weight: 500; margin-right: 8px;">Operatore:</label>
+                <select id="operatorSelect" style="padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 14px; min-width: 150px;">
+                    <option value="">Seleziona...</option>
+                </select>
+                <button id="settingsBtn" class="btn-icon" title="Impostazioni">⚙️</button>
+                <button id="infoBtn" class="btn-icon" title="Info">ℹ️</button>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="home">Home</button>
+            <button class="tab" data-tab="keys">Archivio Chiavi</button>
+            <button class="tab" data-tab="delivery">Consegne/Riconsegne</button>
+            <button class="tab" data-tab="history">Storico Movimenti</button>
+            <button class="tab" data-tab="search">Ricerca</button>
+            <button class="tab" data-tab="reports">Stampa PDF</button>
+        </nav>
+
+        <!-- Tab: Home -->
+        <div id="home" class="tab-content active">
+            <div class="home-grid">
+                <div class="home-card" id="homeAddKeyBtn">
+                    <div class="home-card-icon">➕</div>
+                    <h3>Nuova Chiave</h3>
+                    <p>Inserisci una nuova chiave nell'archivio</p>
+                </div>
+
+                <div class="home-card" id="homeSearchKeyBtn">
+                    <div class="home-card-icon">🔍</div>
+                    <h3>Ricerca Chiave</h3>
+                    <p>Cerca chiavi per condominio o proprietario</p>
+                </div>
+
+                <div class="home-card" id="homeDeliveryBtn">
+                    <div class="home-card-icon">📤</div>
+                    <h3>Consegna/Riconsegna</h3>
+                    <p>Gestisci consegne e riconsegne</p>
+                </div>
+
+                <div class="home-card" id="homeHistoryBtn">
+                    <div class="home-card-icon">📋</div>
+                    <h3>Storico Movimenti</h3>
+                    <p>Visualizza lo storico completo</p>
+                </div>
+
+                <div class="home-card" id="homePrintBtn">
+                    <div class="home-card-icon">📄</div>
+                    <h3>Stampa Elenco</h3>
+                    <p>Genera report PDF personalizzato</p>
+                </div>
+
+                <div class="home-card" id="homeBackupBtn">
+                    <div class="home-card-icon">💾</div>
+                    <h3>Backup</h3>
+                    <p>Esegui backup manuale dell'archivio</p>
+                </div>
+            </div>
+
+            <div class="backup-status" style="text-align: center; margin-top: 15px; padding: 10px; background: var(--surface-color); border-radius: 8px; font-size: 14px;">
+                Ultimo backup: <strong><span id="lastBackup">Mai</span></strong>
+            </div>
+        </div>
+
+        <!-- Tab: Archivio Chiavi -->
+        <div id="keys" class="tab-content">
+            <div class="actions">
+                <button id="addKeyBtn" class="btn btn-primary">➕ Aggiungi Chiave</button>
+                <button id="backupNowBtn" class="btn btn-secondary">💾 Backup Manuale</button>
+            </div>
+
+            <div class="table-container">
+                <table id="keysTable">
+                    <thead>
+                        <tr>
+                            <th>Codice</th>
+                            <th>Condominio</th>
+                            <th>Proprietario</th>
+                            <th>Note</th>
+                            <th>Stato</th>
+                            <th>Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keysTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Consegne/Riconsegne -->
+        <div id="delivery" class="tab-content">
+            <div class="actions">
+                <button id="addDeliveryBtn" class="btn btn-primary">➕ Nuova Consegna/Riconsegna</button>
+            </div>
+
+            <div class="table-container">
+                <table id="deliveryTable">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Codice Chiave</th>
+                            <th>Condominio</th>
+                            <th>Tipo</th>
+                            <th>Nome</th>
+                            <th>Motivazione</th>
+                            <th>Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deliveryTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Storico Movimenti -->
+        <div id="history" class="tab-content">
+            <div class="search-form">
+                <select id="historyKeySelect">
+                    <option value="">Seleziona una chiave...</option>
+                    <option value="__search__">🔍 Ricerca libera</option>
+                </select>
+                <button id="viewHistoryBtn" class="btn btn-primary">📋 Visualizza Storico</button>
+                <button id="clearHistoryBtn" class="btn btn-secondary">✖️ Pulisci</button>
+            </div>
+
+            <div class="form-group" id="historySearchContainer" style="display: none; margin-bottom: 20px; margin-top: 10px;">
+                <input type="text" id="historySearchInput" placeholder="Cerca per codice, condominio o proprietario...">
+            </div>
+
+            <div id="historyDetails" style="display: none; margin-top: 20px;">
+                <div style="background: var(--bg-color); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 10px; color: var(--primary-color);">Dettagli Chiave</h3>
+                    <p><strong>Codice:</strong> <span id="historyKeyCodice"></span></p>
+                    <p><strong>Condominio:</strong> <span id="historyKeyCondominio"></span></p>
+                    <p><strong>Proprietario:</strong> <span id="historyKeyProprietario"></span></p>
+                    <p><strong>Stato Attuale:</strong> <span id="historyKeyStato"></span></p>
+                </div>
+
+                <h3 style="margin-bottom: 15px;">Storico Movimenti</h3>
+                <div class="table-container">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Nome</th>
+                                <th>Motivazione</th>
+                                <th>Operatore</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="historySearchResults" style="display: none; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px;">Risultati Ricerca</h3>
+                <div class="table-container">
+                    <table id="historySearchTable">
+                        <thead>
+                            <tr>
+                                <th>Codice</th>
+                                <th>Condominio</th>
+                                <th>Proprietario</th>
+                                <th>Movimenti</th>
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historySearchBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Ricerca -->
+        <div id="search" class="tab-content">
+            <div class="search-form">
+                <select id="searchCondominioSelect">
+                    <option value="">Seleziona condominio...</option>
+                    <option value="__custom__">🔍 Ricerca libera</option>
+                </select>
+                <input type="text" id="searchProprietario" placeholder="Cerca per proprietario...">
+                <button id="searchBtn" class="btn btn-primary">🔍 Cerca</button>
+                <button id="clearSearchBtn" class="btn btn-secondary">✖️ Pulisci</button>
+            </div>
+            <div class="form-group" id="customSearchContainer" style="display: none; margin-bottom: 20px;">
+                <input type="text" id="searchCondominioCustom" placeholder="Inserisci nome condominio per ricerca libera...">
+            </div>
+
+            <div class="table-container">
+                <table id="searchResultsTable">
+                    <thead>
+                        <tr>
+                            <th>Codice</th>
+                            <th>Condominio</th>
+                            <th>Proprietario</th>
+                            <th>Stato</th>
+                            <th>Ultima Operazione</th>
+                        </tr>
+                    </thead>
+                    <tbody id="searchResultsBody"></tbody>
+                </table>
+                <p class="clickable-hint">💡 Clicca su una riga per aprire il modulo di consegna/riconsegna</p>
+            </div>
+        </div>
+
+        <!-- Tab: Stampa PDF -->
+        <div id="reports" class="tab-content">
+            <div class="report-form">
+                <h3>Genera Report PDF</h3>
+                <div class="form-group">
+                    <label>Filtra per Condominio:</label>
+                    <select id="filterCondominio">
+                        <option value="">Tutti</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Filtra per Proprietario:</label>
+                    <select id="filterProprietario">
+                        <option value="">Tutti</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mostra solo chiavi:</label>
+                    <select id="filterStato">
+                        <option value="">Tutte</option>
+                        <option value="disponibile">Disponibili</option>
+                        <option value="consegnata">Consegnate</option>
+                    </select>
+                </div>
+                <button id="generatePdfBtn" class="btn btn-primary">📄 Genera PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Aggiungi/Modifica Chiave -->
+    <div id="keyModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="keyModalTitle">Aggiungi Chiave</h2>
+            <form id="keyForm">
+                <div class="form-group">
+                    <label>Codice Univoco:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="keyCodice" required style="flex: 1;">
+                        <button type="button" class="btn btn-secondary" id="generateCodeBtn">🔄 Genera</button>
+                    </div>
+                    <small>Il codice viene generato automaticamente, ma puoi modificarlo</small>
+                </div>
+                <div class="form-group">
+                    <label>Nome Condominio:</label>
+                    <input type="text" id="keyCondominio" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome Proprietario:</label>
+                    <input type="text" id="keyProprietario" required>
+                </div>
+                <div class="form-group">
+                    <label>Note:</label>
+                    <textarea id="keyNote" rows="3" placeholder="Note aggiuntive sulla chiave (opzionale)"></textarea>
+                    <small>Aggiungi informazioni utili: colore, forma, numero copie, ecc.</small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                    <button type="button" class="btn btn-secondary" id="cancelKeyBtn">Annulla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Aggiungi Consegna/Riconsegna -->
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="deliveryModalTitle">Nuova Consegna/Riconsegna</h2>
+            <form id="deliveryForm">
+                <div class="form-group">
+                    <label>Cerca Chiave:</label>
+                    <input type="text" id="deliverySearchKey" placeholder="Cerca per condominio o nome proprietario...">
+                </div>
+                <div class="form-group">
+                    <label>Seleziona Chiave:</label>
+                    <select id="deliveryKeyCode" required size="5" style="height: 120px;"></select>
+                </div>
+                <div class="form-group" id="deliveryTypeGroup">
+                    <label>Tipo:</label>
+                    <select id="deliveryType" required disabled>
+                        <option value="consegna">Consegna</option>
+                        <option value="riconsegna">Riconsegna</option>
+                    </select>
+                    <small id="deliveryTypeHint"></small>
+                </div>
+                <div class="form-group">
+                    <label>Data:</label>
+                    <input type="datetime-local" id="deliveryDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome:</label>
+                    <input type="text" id="deliveryName" required>
+                </div>
+                <div class="form-group" id="deliveryReasonGroup">
+                    <label>Motivazione:</label>
+                    <textarea id="deliveryReason" rows="3" required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salva</button>
+                    <button type="button" class="btn btn-secondary" id="cancelDeliveryBtn">Annulla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Impostazioni -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Impostazioni</h2>
+            <form id="settingsForm">
+                <h3>Gestione Operatori</h3>
+                <div class="form-group">
+                    <label>Operatori (uno per riga):</label>
+                    <textarea id="settingsOperators" rows="5" placeholder="Mario Rossi&#10;Giulia Bianchi&#10;Luca Verdi"></textarea>
+                    <small>Inserisci un nome per riga. Almeno un operatore è obbligatorio.</small>
+                </div>
+
+                <h3>Cartelle Backup</h3>
+                <div class="form-group">
+                    <label>Cartella Backup Locale:</label>
+                    <input type="text" id="settingsBackupLocal" placeholder="C:\Backup\Chiavi">
+                    <small>Lascia vuoto per disabilitare il backup locale</small>
+                </div>
+                <div class="form-group">
+                    <label>Google Drive Folder ID:</label>
+                    <input type="text" id="settingsGoogleDrive" placeholder="1A2B3C4D5E6F7G8H9I0J">
+                    <small>ID della cartella Google Drive (opzionale)</small>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="settingsAutoBackup" checked>
+                        Backup automatico ogni 5 minuti
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salva Impostazioni</button>
+                    <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Annulla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Info -->
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Informazioni Applicazione</h2>
+            <div class="info-content">
+                <p><strong>Nome:</strong> Gestione Archivio Chiavi Condominio</p>
+                <p><strong>Versione:</strong> 1.0.0</p>
+                <p><strong>Data Revisione:</strong> 23 Agosto 2026</p>
+                <h3>Sviluppatori:</h3>
+                <ul>
+                    <li>mordyr - Lead Developer</li>
+                    <li>Claude (Anthropic) - AI Assistant</li>
+                </ul>
+                <h3>Funzionalità:</h3>
+                <ul>
+                    <li>Gestione completa archivio chiavi</li>
+                    <li>Tracciamento consegne/riconsegne</li>
+                    <li>Ricerca avanzata</li>
+                    <li>Generazione report PDF</li>
+                    <li>Backup automatico ogni 5 minuti</li>
+                    <li>Supporto multi-utente</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
